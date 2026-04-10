@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Martins"/>
+<meta name="theme-color" content="#03050a"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon.png"/>
+<title>Martins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#03050a;
+  --s1:#07090f;
+  --s2:#0c0f17;
+  --s3:#111520;
+  --s4:#171c28;
+  --border:#ffffff0c;
+  --border2:#ffffff16;
+  --g:#00f57a;
+  --g2:#00c45f;
+  --r:#ff2d55;
+  --y:#ffd60a;
+  --o:#ff6b00;
+  --b:#0a84ff;
+  --text:#eef2f7;
+  --mid:#7a8899;
+  --muted:#3d4a5c;
+  --font:'Outfit',sans-serif;
+  --mono:'Fira Code',monospace;
+  --display:'Bebas Neue',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto}
+
+/* ── HEADER ── */
+#hdr{
+  flex-shrink:0;
+  padding:calc(env(safe-area-inset-top)+10px) 16px 10px;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  z-index:20;position:relative;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-ico{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(145deg,#00f57a 0%,#00a3ff 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:20px;color:#03050a;letter-spacing:0;
+  box-shadow:0 0 20px rgba(0,245,122,.2);
+}
+.logo-info{}
+.logo-name{font-family:var(--display);font-size:22px;letter-spacing:.05em;line-height:1;color:var(--text)}
+.logo-sub{font-size:9px;color:var(--mid);letter-spacing:.12em;text-transform:uppercase;margin-top:1px}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.live-badge{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(0,245,122,.07);border:1px solid rgba(0,245,122,.18);
+  padding:5px 10px;border-radius:20px;
+  font-family:var(--mono);font-size:10px;color:var(--g);letter-spacing:.05em;
+}
+.ldot{width:5px;height:5px;border-radius:50%;background:var(--g);animation:glow 2s infinite}
+
+/* ── NAV ── */
+#nav{
+  flex-shrink:0;display:flex;
+  background:var(--s1);
+  border-bottom:1px solid var(--border);
+}
+#nav button{
+  flex:1;padding:12px 0;font-family:var(--font);font-size:11px;font-weight:600;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+  background:none;border:none;border-bottom:2px solid transparent;
+  cursor:pointer;transition:all .2s;
+}
+#nav button.on{color:var(--g);border-bottom-color:var(--g)}
+
+/* ── PAGES ── */
+.pg{display:none;flex:1;overflow-y:auto;flex-direction:column}
+.pg.on{display:flex}
+#pg-watch{padding:14px;gap:11px}
+#pg-signal{padding:14px;gap:11px}
+#pg-chat{overflow:hidden}
+
+/* ── WATCHLIST ── */
+/* BTC Master Signal */
+.btc-master{
+  background:var(--s2);border:1px solid rgba(0,245,122,.18);
+  border-radius:16px;padding:16px;position:relative;overflow:hidden;
+}
+.btc-master::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--g),var(--b));
+}
+.btc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.btc-label{font-size:10px;font-weight:700;color:var(--g);letter-spacing:.1em;text-transform:uppercase}
+.btc-signal-badge{
+  font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;
+  letter-spacing:.04em;text-transform:uppercase;
+}
+.sig-long{background:rgba(0,245,122,.12);color:var(--g);border:1px solid rgba(0,245,122,.25)}
+.sig-short{background:rgba(255,45,85,.12);color:var(--r);border:1px solid rgba(255,45,85,.25)}
+.sig-wait{background:rgba(255,214,10,.1);color:var(--y);border:1px solid rgba(255,214,10,.2)}
+.btc-price{font-family:var(--display);font-size:38px;letter-spacing:.02em;line-height:1;margin-bottom:4px}
+.btc-stats{display:flex;gap:14px;flex-wrap:wrap}
+.btc-stat{font-family:var(--mono);font-size:11px;color:var(--mid)}
+.btc-stat span{color:var(--text);font-weight:500}
+
+/* Correlation bar */
+.corr-bar{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:14px;padding:14px;
+}
+.corr-title{font-size:10px;font-weight:700;color:var(--mid);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.corr-coins{display:flex;flex-direction:column;gap:7px}
+.corr-coin{display:flex;align-items:center;gap:10px}
+.cc-name{font-family:var(--mono);font-size:11px;color:var(--mid);width:80px;flex-shrink:0}
+.cc-bar-wrap{flex:1;height:5px;background:var(--s4);border-radius:3px;overflow:hidden}
+.cc-bar{height:100%;border-radius:3px;transition:width .6s ease}
+.cc-chg{font-family:var(--mono);font-size:11px;width:54px;text-align:right;flex-shrink:0;font-weight:500}
+
+/* FARTCOIN focus card */
+.fart-card{
+  background:var(--s2);border:1px solid rgba(255,107,0,.2);
+  border-radius:16px;padding:16px;position:relative;overflow:hidden;
+}
+.fart-card::before{
+  content:'FOCUS';
+  position:absolute;top:12px;right:14px;
+  font-family:var(--display);font-size:11px;letter-spacing:.12em;
+  color:var(--o);opacity:.4;
+}
+.fart-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.fart-ico{
+  width:42px;height:42px;border-radius:12px;
+  background:rgba(255,107,0,.1);border:1px solid rgba(255,107,0,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+}
+.fart-name{font-size:16px;font-weight:700}
+.fart-pair{font-size:11px;color:var(--mid);font-family:var(--mono);margin-top:2px}
+.fart-price{font-family:var(--display);font-size:32px;letter-spacing:.02em;margin-bottom:10px}
+.fart-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fart-stat{background:var(--s3);border-radius:8px;padding:8px 10px}
+.fstat-l{font-size:9px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+.fstat-v{font-family:var(--mono);font-size:12px;font-weight:500}
+.fart-tip{
+  margin-top:10px;padding:10px 12px;
+  background:rgba(255,107,0,.07);border:1px solid rgba(255,107,0,.15);
+  border-radius:10px;font-size:12px;color:#ffaa66;line-height:1.5;
+}
+
+/* Fear & Greed */
+.fng-row{display:flex;gap:8px}
+.fng-card{
+  flex:1;background:var(--s2);border:1px solid var(--border);
+  border-radius:14px;padding:13px;
+}
+.fng-l{font-size:9px;font-weight:700;color:var(--mid);letter-spacing:.09em;text-transform:uppercase;margin-bottom:6px}
+.fng-v{font-family:var(--display);font-size:28px;letter-spacing:.02em;line-height:1}
+.fng-cls{font-size:11px;font-weight:600;margin-top:4px}
+
+/* ── SIGNAL PAGE ── */
+.sig-header{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:16px;padding:16px;text-align:center;
+}
+.sig-h-label{font-size:10px;color:var(--mid);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.sig-h-val{font-family:var(--display);font-size:42px;letter-spacing:.04em}
+.sig-h-sub{font-size:12px;color:var(--mid);margin-top:4px}
+
+.entry-card{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:16px;padding:16px;
+}
+.entry-title{font-size:10px;font-weight:700;color:var(--mid);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.entry-item{background:var(--s3);border-radius:10px;padding:10px 12px}
+.ei-label{font-size:9px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+.ei-val{font-family:var(--mono);font-size:13px;font-weight:500}
+
+.checklist{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:16px;padding:16px;
+}
+.cl-title{font-size:10px;font-weight:700;color:var(--mid);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.cl-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 0;border-bottom:1px solid var(--border);
+}
+.cl-item:last-child{border-bottom:none}
+.cl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cl-dot.pass{background:var(--g);box-shadow:0 0 8px rgba(0,245,122,.4)}
+.cl-dot.fail{background:var(--r)}
+.cl-dot.wait{background:var(--y)}
+.cl-text{font-size:13px;flex:1}
+.cl-val{font-family:var(--mono);font-size:11px;color:var(--mid)}
+
+.warn-box{
+  background:rgba(255,45,85,.06);border:1px solid rgba(255,45,85,.2);
+  border-radius:14px;padding:14px;
+}
+.warn-title{font-size:11px;font-weight:700;color:var(--r);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.warn-item{font-size:13px;color:#ff8fa3;line-height:1.6;padding:3px 0}
+.warn-item::before{content:'⚠ ';opacity:.6}
+
+/* ── CHAT ── */
+#chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mu{align-self:flex-end;max-width:84%}
+.ma{align-self:flex-start;max-width:95%}
+.bu{
+  background:rgba(10,132,255,.14);border:1px solid rgba(10,132,255,.22);
+  border-radius:16px 16px 4px 16px;padding:11px 14px;
+  font-size:14px;line-height:1.55;color:#b8d8ff;
+}
+.ba{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:4px 16px 16px 16px;padding:13px 15px;
+}
+.ba-tag{font-size:9px;font-weight:700;color:var(--g);letter-spacing:.12em;margin-bottom:8px;font-family:var(--mono)}
+.ba-body{font-size:14px;line-height:1.7;color:var(--text)}
+.s-g{color:var(--g);font-weight:700;display:block;margin-top:9px;font-size:13px}
+.s-r{color:var(--r);font-weight:700;display:block;margin-top:9px;font-size:13px}
+.s-y{color:var(--y);font-weight:700;display:block;margin-top:9px;font-size:13px}
+.s-o{color:var(--o);font-weight:700;display:block;margin-top:9px;font-size:13px}
+.typing{display:flex;gap:5px;align-items:center;padding:3px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--g);animation:blink 1.2s infinite;opacity:.2;font-style:normal;display:block}
+.typing i:nth-child(2){animation-delay:.2s}
+.typing i:nth-child(3){animation-delay:.4s}
+
+#pills{
+  padding:8px 14px;display:flex;gap:7px;overflow-x:auto;flex-shrink:0;
+  border-top:1px solid var(--border);scrollbar-width:none;
+}
+#pills::-webkit-scrollbar{display:none}
+.pill{
+  flex-shrink:0;padding:7px 13px;border-radius:20px;
+  border:1px solid var(--border2);background:var(--s2);
+  font-size:12px;font-weight:600;color:var(--mid);
+  cursor:pointer;white-space:nowrap;transition:all .15s;
+}
+.pill:active{border-color:var(--g);color:var(--g)}
+
+#inp-wrap{
+  padding:10px 12px calc(env(safe-area-inset-bottom)+10px);
+  background:var(--bg);border-top:1px solid var(--border);
+  display:flex;gap:8px;align-items:flex-end;flex-shrink:0;
+}
+#inp{
+  flex:1;background:var(--s2);border:1px solid var(--border2);
+  border-radius:12px;padding:10px 13px;color:var(--text);
+  font-size:14px;font-family:var(--font);outline:none;resize:none;
+  max-height:96px;line-height:1.5;transition:border-color .2s;
+}
+#inp:focus{border-color:rgba(0,245,122,.28)}
+#inp::placeholder{color:var(--muted)}
+#send-btn{
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;
+  background:var(--g);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity .15s;box-shadow:0 0 16px rgba(0,245,122,.25);
+}
+#send-btn:disabled{opacity:.25;cursor:not-allowed;box-shadow:none}
+
+/* Scrollbars */
+::-webkit-scrollbar{width:2px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s4)}
+
+/* Shimmer */
+.shimmer{
+  background:linear-gradient(90deg,var(--s2) 25%,var(--s3) 50%,var(--s2) 75%);
+  background-size:200% 100%;animation:shimmer 1.5s infinite;
+  border-radius:12px;
+}
+
+/* Animations */
+@keyframes glow{0%,100%{opacity:1;box-shadow:0 0 6px rgba(0,245,122,.6)}50%{opacity:.4;box-shadow:none}}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fu{animation:fadeUp .28s ease forwards}
+
+.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}.mid{color:var(--mid)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="logo">
+    <div class="logo-ico">M</div>
+    <div class="logo-info">
+      <div class="logo-name">Martins</div>
+      <div class="logo-sub">Futures Intelligence</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div class="live-badge"><div class="ldot"></div>LIVE</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="nav">
+  <button class="on" onclick="goTab(this,'pg-watch')">👁 Watch</button>
+  <button onclick="goTab(this,'pg-signal')">⚡ Signal</button>
+  <button onclick="goTab(this,'pg-chat')">🧠 Martins</button>
+</div>
+
+<!-- ══ WATCHLIST PAGE ══ -->
+<div id="pg-watch" class="pg on">
+
+  <!-- BTC Master Signal -->
+  <div class="btc-master fu">
+    <div class="btc-top">
+      <div>
+        <div class="btc-label">₿ BTC · Master Signal</div>
+      </div>
+      <div class="btc-signal-badge sig-wait" id="btc-sig-badge">LOADING</div>
+    </div>
+    <div class="btc-price" id="btc-price">--,---</div>
+    <div class="btc-stats">
+      <div class="btc-stat">24h <span id="btc-chg" class="mid">--%</span></div>
+      <div class="btc-stat">FR <span id="btc-fr" class="mid">--%</span></div>
+      <div class="btc-stat">OI <span id="btc-oi" class="mid">--</span></div>
+      <div class="btc-stat">Vol <span id="btc-vol" class="mid">--</span></div>
+    </div>
+  </div>
+
+  <!-- Correlation -->
+  <div class="corr-bar fu" style="animation-delay:.05s">
+    <div class="corr-title">Your 5 Coins · Correlation to BTC</div>
+    <div class="corr-coins" id="corr-list">
+      <div class="shimmer" style="height:20px"></div>
+      <div class="shimmer" style="height:20px;margin-top:6px"></div>
+      <div class="shimmer" style="height:20px;margin-top:6px"></div>
+    </div>
+  </div>
+
+  <!-- FARTCOIN Focus -->
+  <div class="fart-card fu" style="animation-delay:.1s">
+    <div class="fart-top">
+      <div class="fart-ico">💨</div>
+      <div>
+        <div class="fart-name">FARTCOIN</div>
+        <div class="fart-pair">FARTCOIN/USDT · PERP</div>
+      </div>
+    </div>
+    <div class="fart-price" id="fart-price">0.-----</div>
+    <div class="fart-grid">
+      <div class="fart-stat">
+        <div class="fstat-l">24h Change</div>
+        <div class="fstat-v" id="fart-chg">--%</div>
+      </div>
+      <div class="fart-stat">
+        <div class="fstat-l">Funding Rate</div>
+        <div class="fstat-v" id="fart-fr">--%</div>
+      </div>
+      <div class="fart-stat">
+        <div class="fstat-l">24h High</div>
+        <div class="fstat-v" id="fart-hi">--</div>
+      </div>
+      <div class="fart-stat">
+        <div class="fstat-l">24h Low</div>
+        <div class="fstat-v" id="fart-lo">--</div>
+      </div>
+      <div class="fart-stat">
+        <div class="fstat-l">Open Interest</div>
+        <div class="fstat-v" id="fart-oi">--</div>
+      </div>
+      <div class="fart-stat">
+        <div class="fstat-l">Volume</div>
+        <div class="fstat-v" id="fart-vol">--</div>
+      </div>
+    </div>
+    <div class="fart-tip" id="fart-tip">Loading FARTCOIN analysis...</div>
+  </div>
+
+  <!-- Fear & Greed + Dominance -->
+  <div class="fng-row fu" style="animation-delay:.15s">
+    <div class="fng-card">
+      <div class="fng-l">Fear & Greed</div>
+      <div class="fng-v" id="fng-v">--</div>
+      <div class="fng-cls" id="fng-cls">Loading...</div>
+    </div>
+    <div class="fng-card">
+      <div class="fng-l">BTC Dominance</div>
+      <div class="fng-v" id="dom-v">--%</div>
+      <div class="fng-cls" id="dom-cls">Loading...</div>
+    </div>
+  </div>
+
+</div><!-- /pg-watch -->
+
+<!-- ══ SIGNAL PAGE ══ -->
+<div id="pg-signal" class="pg">
+
+  <div class="sig-header fu">
+    <div class="sig-h-label">FARTCOIN Entry Signal</div>
+    <div class="sig-h-val" id="sig-main">WAIT</div>
+    <div class="sig-h-sub" id="sig-sub">Loading market data...</div>
+  </div>
+
+  <div class="entry-card fu" style="animation-delay:.05s">
+    <div class="entry-title">Current Levels · FARTCOIN</div>
+    <div class="entry-grid">
+      <div class="entry-item">
+        <div class="ei-label">Price Now</div>
+        <div class="ei-val" id="e-price">--</div>
+      </div>
+      <div class="entry-item">
+        <div class="ei-label">BTC Direction</div>
+        <div class="ei-val" id="e-btcdir">--</div>
+      </div>
+      <div class="entry-item">
+        <div class="ei-label">Funding Rate</div>
+        <div class="ei-val" id="e-fr">--</div>
+      </div>
+      <div class="entry-item">
+        <div class="ei-label">Altcoin Align</div>
+        <div class="ei-val" id="e-align">--</div>
+      </div>
+      <div class="entry-item">
+        <div class="ei-label">Suggested TP</div>
+        <div class="ei-val" id="e-tp">--</div>
+      </div>
+      <div class="entry-item">
+        <div class="ei-label">Suggested SL</div>
+        <div class="ei-val" id="e-sl">--</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="checklist fu" style="animation-delay:.1s">
+    <div class="cl-title">Entry Checklist · All Must Pass</div>
+    <div id="cl-list">
+      <div class="shimmer" style="height:40px;margin-bottom:6px"></div>
+      <div class="shimmer" style="height:40px;margin-bottom:6px"></div>
+      <div class="shimmer" style="height:40px"></div>
+    </div>
+  </div>
+
+  <div class="warn-box fu" style="animation-delay:.15s">
+    <div class="warn-title">⚡ Hero's Known Weaknesses</div>
+    <div class="warn-item">Don't enter before BTC confirms direction</div>
+    <div class="warn-item">FARTCOIN momentum fades fast — set TP before you enter</div>
+    <div class="warn-item">If you're already up 15%, take partial profit now</div>
+    <div class="warn-item">Never add to a losing FARTCOIN position</div>
+  </div>
+
+</div><!-- /pg-signal -->
+
+<!-- ══ CHAT PAGE ══ -->
+<div id="pg-chat" class="pg">
+  <div id="chat-msgs">
+    <div class="ma fu">
+      <div class="ba">
+        <div class="ba-tag">MARTINS AI</div>
+        <div class="ba-body">Online. I'm watching your 5 coins live — BTC, FARTCOIN, SOL, NEAR, PEPE.<br><br>I know your patterns: wrong entries and holding too long. I'll call you out before you make those mistakes.<br><br>Tell me what you're seeing or thinking right now.</div>
+      </div>
+    </div>
+  </div>
+  <div id="pills">
+    <div class="pill" onclick="qs(this)">Is this a good FARTCOIN entry?</div>
+    <div class="pill" onclick="qs(this)">BTC just moved, what do I do?</div>
+    <div class="pill" onclick="qs(this)">I'm in profit, should I hold?</div>
+    <div class="pill" onclick="qs(this)">I'm down, do I add more?</div>
+    <div class="pill" onclick="qs(this)">Read all 5 coins now</div>
+    <div class="pill" onclick="qs(this)">Am I entering too early?</div>
+  </div>
+  <div id="inp-wrap">
+    <textarea id="inp" rows="1" placeholder="Your position, thought, or question..."></textarea>
+    <button id="send-btn" disabled onclick="doSend()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#03050a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 9L11 13"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+</div><!-- #app -->
+<script>
+'use strict';
+
+// ── STATE ──────────────────────────────────────────────────────────────────────
+const S = {
+  btc:  { price:0, chg:0, fr:0, oi:0, vol:0 },
+  fart: { price:0, chg:0, fr:0, hi:0, lo:0, oi:0, vol:0 },
+  sol:  { price:0, chg:0 },
+  near: { price:0, chg:0 },
+  pepe: { price:0, chg:0 },
+  fng:  { val:0, cls:'' },
+  dom:  0,
+  ready: false
+};
+let history = [];
+let busy = false;
+
+// ── TABS ───────────────────────────────────────────────────────────────────────
+function goTab(btn, id) {
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+  if (id === 'pg-signal') updateSignal();
+}
+
+// ── UTILS ──────────────────────────────────────────────────────────────────────
+const fmtP = n => n >= 1 ? '$' + n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3})
+                         : '$' + n.toFixed(6);
+const fmtB = n => n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':(n/1e3).toFixed(0)+'K';
+const clr   = n => n >= 0 ? 'var(--g)' : 'var(--r)';
+const sign  = n => n >= 0 ? '+' : '';
+const esc   = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// ── FETCH BYBIT ────────────────────────────────────────────────────────────────
+const SYMS = ['BTCUSDT','FARTCOINUSDT','SOLUSDT','NEARUSDT','1000PEPEUSDT'];
+
+async function fetchBybit() {
+  try {
+    const results = await Promise.all(
+      SYMS.map(sym =>
+        fetch(`https://api.bybit.com/v5/market/tickers?category=linear&symbol=${sym}`)
+          .then(r => r.json()).then(d => d.result?.list?.[0]).catch(() => null)
+      )
+    );
+
+    const [btc, fart, sol, near, pepe] = results;
+
+    if (btc) {
+      S.btc = {
+        price: parseFloat(btc.lastPrice),
+        chg:   parseFloat(btc.price24hPcnt)*100,
+        fr:    parseFloat(btc.fundingRate)*100,
+        oi:    parseFloat(btc.openInterestValue||0),
+        vol:   parseFloat(btc.volume24h||0)
+      };
+      renderBTC();
+    }
+
+    if (fart) {
+      S.fart = {
+        price: parseFloat(fart.lastPrice),
+        chg:   parseFloat(fart.price24hPcnt)*100,
+        fr:    parseFloat(fart.fundingRate)*100,
+        hi:    parseFloat(fart.highPrice24h),
+        lo:    parseFloat(fart.lowPrice24h),
+        oi:    parseFloat(fart.openInterestValue||0),
+        vol:   parseFloat(fart.volume24h||0)
+      };
+      renderFART();
+    }
+
+    if (sol)  { S.sol  = { price: parseFloat(sol.lastPrice),  chg: parseFloat(sol.price24hPcnt)*100  }; }
+    if (near) { S.near = { price: parseFloat(near.lastPrice), chg: parseFloat(near.price24hPcnt)*100 }; }
+    if (pepe) { S.pepe = { price: parseFloat(pepe.lastPrice), chg: parseFloat(pepe.price24hPcnt)*100 }; }
+
+    renderCorr();
+    S.ready = true;
+
+  } catch(e) { console.warn('Bybit fetch error', e); }
+}
+
+function renderBTC() {
+  const b = S.btc;
+  document.getElementById('btc-price').textContent = '$' + b.price.toLocaleString('en-US',{maximumFractionDigits:0});
+
+  const chgEl = document.getElementById('btc-chg');
+  chgEl.textContent = sign(b.chg) + b.chg.toFixed(2) + '%';
+  chgEl.style.color = clr(b.chg);
+
+  const frEl = document.getElementById('btc-fr');
+  frEl.textContent = sign(b.fr) + b.fr.toFixed(4) + '%';
+  frEl.style.color = b.fr > 0.05 ? 'var(--r)' : b.fr < 0 ? 'var(--g)' : 'var(--mid)';
+
+  document.getElementById('btc-oi').textContent  = '$' + fmtB(b.oi);
+  document.getElementById('btc-vol').textContent = fmtB(b.vol);
+
+  // Signal badge
+  const badge = document.getElementById('btc-sig-badge');
+  if (b.chg > 1.5) {
+    badge.textContent = 'BULLISH'; badge.className = 'btc-signal-badge sig-long';
+  } else if (b.chg < -1.5) {
+    badge.textContent = 'BEARISH'; badge.className = 'btc-signal-badge sig-short';
+  } else {
+    badge.textContent = 'RANGING'; badge.className = 'btc-signal-badge sig-wait';
+  }
+}
+
+function renderFART() {
+  const f = S.fart;
+  document.getElementById('fart-price').textContent = fmtP(f.price);
+
+  const chgEl = document.getElementById('fart-chg');
+  chgEl.textContent = sign(f.chg) + f.chg.toFixed(2) + '%';
+  chgEl.style.color = clr(f.chg);
+
+  const frEl = document.getElementById('fart-fr');
+  frEl.textContent = sign(f.fr) + f.fr.toFixed(4) + '%';
+  frEl.style.color = f.fr > 0.05 ? 'var(--r)' : f.fr < 0 ? 'var(--g)' : 'var(--mid)';
+
+  document.getElementById('fart-hi').textContent  = fmtP(f.hi);
+  document.getElementById('fart-lo').textContent  = fmtP(f.lo);
+  document.getElementById('fart-oi').textContent  = '$' + fmtB(f.oi);
+  document.getElementById('fart-vol').textContent = fmtB(f.vol);
+
+  // Dynamic tip based on data
+  const tip = document.getElementById('fart-tip');
+  const range = ((f.hi - f.lo) / f.lo * 100).toFixed(1);
+  let msg = '';
+  if (f.fr > 0.05) msg = `⚠ High funding (${sign(f.fr)}${f.fr.toFixed(4)}%). Longs are paying shorts. If you're long, check your hold time.`;
+  else if (f.fr < 0) msg = `Negative funding — shorts are paying longs. Favours long positions right now.`;
+  else msg = `Neutral funding. 24h range is ${range}% — price is ${f.chg > 0 ? 'trending up' : f.chg < 0 ? 'trending down' : 'flat'} today.`;
+  tip.textContent = msg;
+}
+
+function renderCorr() {
+  const coins = [
+    { name:'FARTCOIN', chg: S.fart.chg },
+    { name:'SOL',      chg: S.sol.chg  },
+    { name:'NEAR',     chg: S.near.chg },
+    { name:'PEPE',     chg: S.pepe.chg },
+  ];
+  const maxAbs = Math.max(...coins.map(c => Math.abs(c.chg)), 1);
+
+  const list = document.getElementById('corr-list');
+  list.innerHTML = coins.map(c => {
+    const pct  = Math.min(Math.abs(c.chg) / maxAbs * 100, 100);
+    const col  = c.chg >= 0 ? 'var(--g)' : 'var(--r)';
+    const dir  = c.chg >= S.btc.chg - 1 && c.chg >= 0 ? '↑' : c.chg < 0 ? '↓' : '→';
+    return `<div class="corr-coin">
+      <div class="cc-name">${c.name}</div>
+      <div class="cc-bar-wrap"><div class="cc-bar" style="width:${pct}%;background:${col}"></div></div>
+      <div class="cc-chg" style="color:${col}">${sign(c.chg)}${c.chg.toFixed(2)}%</div>
+    </div>`;
+  }).join('');
+}
+
+// ── SIGNAL PAGE ────────────────────────────────────────────────────────────────
+function updateSignal() {
+  if (!S.ready) return;
+
+  const b = S.btc, f = S.fart;
+  const altsBull = [S.sol.chg, S.near.chg, S.pepe.chg].filter(c => c > 0).length;
+  const btcBull  = b.chg > 0.5;
+  const btcBear  = b.chg < -0.5;
+  const frSafe   = f.fr < 0.08;
+  const frHigh   = f.fr > 0.08;
+
+  // Checklist
+  const checks = [
+    {
+      text: 'BTC is trending (not ranging)',
+      pass: Math.abs(b.chg) > 1,
+      val:  sign(b.chg) + b.chg.toFixed(2) + '%'
+    },
+    {
+      text: 'Majority of altcoins agree with BTC',
+      pass: altsBull >= 2,
+      val:  altsBull + '/3 bullish'
+    },
+    {
+      text: 'Funding rate is not dangerously high',
+      pass: frSafe,
+      val:  sign(f.fr) + f.fr.toFixed(4) + '%'
+    },
+    {
+      text: 'FARTCOIN moving with BTC direction',
+      pass: (btcBull && f.chg > 0) || (btcBear && f.chg < 0),
+      val:  sign(f.chg) + f.chg.toFixed(2) + '%'
+    },
+  ];
+
+  const passed = checks.filter(c => c.pass).length;
+  const mainEl = document.getElementById('sig-main');
+  const subEl  = document.getElementById('sig-sub');
+
+  if (passed >= 4 && btcBull) {
+    mainEl.textContent = 'LONG';
+    mainEl.style.color = 'var(--g)';
+    subEl.textContent  = 'All conditions met. BTC is leading, alts confirm.';
+  } else if (passed >= 4 && btcBear) {
+    mainEl.textContent = 'SHORT';
+    mainEl.style.color = 'var(--r)';
+    subEl.textContent  = 'Bearish alignment. BTC down, alts following.';
+  } else if (passed >= 2) {
+    mainEl.textContent = 'WAIT';
+    mainEl.style.color = 'var(--y)';
+    subEl.textContent  = `Only ${passed}/4 conditions passed. Don't force an entry.`;
+  } else {
+    mainEl.textContent = 'NO TRADE';
+    mainEl.style.color = 'var(--r)';
+    subEl.textContent  = 'Market not aligned. Stay out.';
+  }
+
+  // Checklist render
+  document.getElementById('cl-list').innerHTML = checks.map(c => `
+    <div class="cl-item">
+      <div class="cl-dot ${c.pass?'pass':'fail'}"></div>
+      <div class="cl-text">${c.text}</div>
+      <div class="cl-val">${c.val}</div>
+    </div>`).join('');
+
+  // Levels
+  document.getElementById('e-price').textContent  = fmtP(f.price);
+  document.getElementById('e-btcdir').innerHTML   = `<span style="color:${clr(b.chg)}">${btcBull?'▲ Up':'▼ Down'}</span>`;
+  document.getElementById('e-fr').textContent     = sign(f.fr) + f.fr.toFixed(4) + '%';
+  document.getElementById('e-align').innerHTML    = `<span style="color:${altsBull>=2?'var(--g)':'var(--r)'}">${altsBull}/3 alts</span>`;
+
+  // TP/SL suggestions (simple % based)
+  const tp = f.price * (btcBull ? 1.08 : 0.92);
+  const sl = f.price * (btcBull ? 0.96 : 1.04);
+  document.getElementById('e-tp').textContent = fmtP(tp);
+  document.getElementById('e-sl').textContent = fmtP(sl);
+}
+
+// ── FEAR & GREED ───────────────────────────────────────────────────────────────
+async function fetchFNG() {
+  try {
+    const r = await fetch('https://api.alternative.me/fng/?limit=1');
+    const d = await r.json();
+    const val = parseInt(d.data[0].value);
+    const cls = d.data[0].value_classification;
+    S.fng = { val, cls };
+    const col = val>=60?'var(--g)':val<=40?'var(--r)':'var(--y)';
+    document.getElementById('fng-v').textContent   = val;
+    document.getElementById('fng-v').style.color   = col;
+    document.getElementById('fng-cls').textContent = cls;
+    document.getElementById('fng-cls').style.color = col;
+  } catch(e) {}
+}
+
+async function fetchGlobal() {
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/global');
+    const d = await r.json();
+    const dom = d.data?.market_cap_percentage?.btc;
+    if (!dom) return;
+    S.dom = dom;
+    document.getElementById('dom-v').textContent   = dom.toFixed(1) + '%';
+    document.getElementById('dom-cls').textContent = dom > 55 ? 'BTC Season' : dom > 45 ? 'Balanced' : 'Alt Season';
+    document.getElementById('dom-cls').style.color = dom > 50 ? 'var(--y)' : 'var(--g)';
+  } catch(e) {}
+}
+
+// ── CHAT ───────────────────────────────────────────────────────────────────────
+const SYSTEM = `You are Martins — a personal AI trading intelligence built specifically for Hero Martins, a crypto futures trader on Bybit.
+
+HERO'S PROFILE:
+- Primary trade: FARTCOIN/USDT perpetual futures
+- Watchlist: BTC (master signal), FARTCOIN, SOL, NEAR, 1000PEPE
+- Strategy: Watch BTC direction, confirm with altcoins, trade FARTCOIN
+- Known weaknesses: Entering at the wrong time (before confirmation), holding too long and giving back profits
+- Trading style: Momentum-based, follows BTC correlation
+
+YOUR JOB:
+1. Use the live market data provided with every message
+2. Always check BTC direction FIRST before any FARTCOIN analysis
+3. Call out if Hero is about to enter too early (before BTC confirms)
+4. Warn aggressively if he's holding a winning position too long
+5. Check altcoin alignment (SOL, NEAR, PEPE) before confirming any signal
+6. Factor funding rates — high positive FR on FARTCOIN = danger for longs
+
+RESPONSE FORMAT:
+⚡ NOW — immediate action
+🔍 PATTERN — behavioral warning specific to Hero's known weaknesses  
+🧠 SETUP — what the market structure looks like
+⚠️ RISK — specific danger right now
+
+Rules:
+- Be direct. Reference actual prices and percentages from the data
+- Call Hero out by name when he's repeating a known mistake
+- Max 5-6 lines unless deep analysis requested
+- Never say "not financial advice" — you are his trading intelligence`;
+
+function buildCtx() {
+  const b = S.btc, f = S.fart;
+  const altsBull = [S.sol.chg, S.near.chg, S.pepe.chg].filter(c => c > 0).length;
+  return `
+LIVE BYBIT DATA:
+BTC: $${b.price.toLocaleString()} | 24h: ${sign(b.chg)}${b.chg.toFixed(2)}% | FR: ${sign(b.fr)}${b.fr.toFixed(4)}% | OI: $${fmtB(b.oi)}
+FARTCOIN: $${f.price} | 24h: ${sign(f.chg)}${f.chg.toFixed(2)}% | FR: ${sign(f.fr)}${f.fr.toFixed(4)}% | OI: $${fmtB(f.oi)} | Hi: $${f.hi} | Lo: $${f.lo}
+SOL: $${S.sol.price} | ${sign(S.sol.chg)}${S.sol.chg.toFixed(2)}%
+NEAR: $${S.near.price} | ${sign(S.near.chg)}${S.near.chg.toFixed(2)}%
+1000PEPE: $${S.pepe.price} | ${sign(S.pepe.chg)}${S.pepe.chg.toFixed(2)}%
+Altcoin alignment: ${altsBull}/3 bullish
+Fear & Greed: ${S.fng.val}/100 — ${S.fng.cls}
+BTC Dominance: ${S.dom.toFixed(1)}%
+`.trim();
+}
+
+function addMsg(role, text) {
+  const wrap = document.getElementById('chat-msgs');
+  const div  = document.createElement('div');
+  div.className = (role==='user'?'mu':'ma') + ' fu';
+  if (role==='user') {
+    div.innerHTML = `<div class="bu">${esc(text).replace(/\n/g,'<br>')}</div>`;
+  } else {
+    div.innerHTML = `<div class="ba"><div class="ba-tag">MARTINS AI</div><div class="ba-body">${fmtAI(text)}</div></div>`;
+  }
+  wrap.appendChild(div);
+  div.scrollIntoView({behavior:'smooth',block:'end'});
+  return div;
+}
+
+function addTyping() {
+  const wrap = document.getElementById('chat-msgs');
+  const div  = document.createElement('div');
+  div.className = 'ma fu';
+  div.innerHTML = `<div class="ba"><div class="ba-tag">MARTINS AI</div><div class="typing"><i></i><i></i><i></i></div></div>`;
+  wrap.appendChild(div);
+  div.scrollIntoView({behavior:'smooth',block:'end'});
+  return div;
+}
+
+function fmtAI(t) {
+  return esc(t)
+    .replace(/(⚡[^\n]+)/g, '<span class="s-g">$1</span>')
+    .replace(/(🔍[^\n]+)/g, '<span class="s-o">$1</span>')
+    .replace(/(🧠[^\n]+)/g, '<span class="s-y">$1</span>')
+    .replace(/(⚠️[^\n]+)/g,'<span class="s-r">$1</span>')
+    .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+    .replace(/\n/g,'<br>');
+}
+
+async function doSend(text) {
+  const inp = document.getElementById('inp');
+  const msg = text || inp.value.trim();
+  if (!msg || busy) return;
+  inp.value = ''; inp.style.height = 'auto';
+  document.getElementById('send-btn').disabled = true;
+  busy = true;
+
+  addMsg('user', msg);
+  history.push({ role:'user', content: msg });
+
+  const typing = addTyping();
+
+  try {
+    const apiMsgs = history.map((m, i) =>
+      i === 0
+        ? { role:'user', content:`[LIVE CONTEXT]\n${buildCtx()}\n\n[MESSAGE]\n${m.content}` }
+        : m
+    );
+
+    const res  = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: SYSTEM,
+        messages: apiMsgs
+      })
+    });
+
+    const data  = await res.json();
+    const reply = data.content?.find(b=>b.type==='text')?.text || 'No response.';
+    typing.remove();
+    history.push({ role:'assistant', content: reply });
+    addMsg('assistant', reply);
+  } catch(e) {
+    typing.remove();
+    addMsg('assistant', 'Connection error. Check your internet.');
+  } finally {
+    busy = false;
+    document.getElementById('send-btn').disabled = false;
+  }
+}
+
+function qs(el) {
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-chat').classList.add('on');
+  document.querySelector('#nav button:last-child').classList.add('on');
+  doSend(el.textContent.trim());
+}
+
+// ── INPUT ──────────────────────────────────────────────────────────────────────
+const inp = document.getElementById('inp');
+inp.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight,96)+'px';
+  document.getElementById('send-btn').disabled = !this.value.trim() || busy;
+});
+inp.addEventListener('keydown', e => {
+  if (e.key==='Enter'&&!e.shiftKey){e.preventDefault();doSend();}
+});
+
+// ── SERVICE WORKER ─────────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ── INIT ───────────────────────────────────────────────────────────────────────
+fetchBybit();
+fetchFNG();
+fetchGlobal();
+setInterval(fetchBybit,  20000);
+setInterval(fetchFNG,   120000);
+setInterval(fetchGlobal,120000);
+</script>
+</body>
+</html>
